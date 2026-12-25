@@ -1,3 +1,5 @@
+import { isXavierVoice } from '../voice-choice.ts';
+
 type Dependencies = {
   endpoint?: string;
   trustedOrigin?: string;
@@ -77,11 +79,14 @@ export async function handleVoice(request: Request, dependencies: Dependencies):
   const endpoint = new URL(dependencies.endpoint!);
 
   let text: string;
+  let voice: string | undefined;
   try {
     const body: unknown = JSON.parse((await boundedBody(request.body, 24_000, signal)).toString('utf8'));
     if (!body || typeof body !== 'object' || Array.isArray(body) || !('text' in body) ||
       typeof body.text !== 'string' || !body.text.trim() || body.text.length > 4000) throw Error();
     text = body.text.trim();
+    // Only the voices the app offers. Anything else is left out, and Xavier's own voice speaks.
+    if ('voice' in body && isXavierVoice(body.voice)) voice = body.voice;
   } catch (error) {
     if (signal.aborted) return failure(504, 'Voice request timed out.');
     return failure(error instanceof BodyLimitError ? 413 : 400, 'Enter between 1 and 4,000 characters for voice.');
@@ -90,7 +95,7 @@ export async function handleVoice(request: Request, dependencies: Dependencies):
   try {
     const upstream = await (dependencies.fetcher ?? fetch)(endpoint, {
       method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Accept: 'audio/wav' },
-      body: JSON.stringify({ text }), signal, cache: 'no-store', redirect: 'error',
+      body: JSON.stringify(voice ? { text, voice } : { text }), signal, cache: 'no-store', redirect: 'error',
     });
     if (!upstream.ok) {
       await upstream.body?.cancel();
