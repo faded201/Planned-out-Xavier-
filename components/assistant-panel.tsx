@@ -5,6 +5,8 @@ import { XavierOrb, type XavierPhase } from '@/components/xavier-orb';
 import { useXavierBrain } from '@/lib/xavier-brain';
 import { getSupabase } from '@/lib/supabase';
 import { voiceEndpoint } from '@/lib/voice-endpoint';
+import { pickedVoice } from '@/lib/voice-choice';
+import { XavierVoicePicker } from '@/components/xavier-voice-picker';
 import {
   MODEL_OPTIONS,
   serverAIChat,
@@ -316,7 +318,7 @@ export function AssistantPanel({
             signal,
             cache: 'no-store',
             redirect: 'error',
-            body: JSON.stringify(CLOUD_TTS ? { text: reply } : {
+            body: JSON.stringify(CLOUD_TTS ? { text: reply, ...pickedVoice() } : {
               text: reply,
               language: LOCAL_TTS_LANGUAGE,
               style: LOCAL_TTS_STYLE,
@@ -841,6 +843,7 @@ export function AssistantPanel({
           </header>
 
           <div className="assistant-log">
+            {plan !== 'free' && cloudVoiceReady && <XavierVoicePicker />}
             <div className="xavier-orb-stage">
               <XavierOrb phase={phase} premium={premium} cognitive={brain.state} large />
               <small className="assistant-phase-label">

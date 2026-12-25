@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { voiceEndpoint } from '../lib/voice-endpoint.ts';
+import { XAVIER_VOICES } from '../lib/voice-choice.ts';
 import { handleVoice, isTrustedVoiceConfiguration } from '../lib/server/voice.ts';
 
 const endpoint = 'https://voice.plannedout.example/tts';
@@ -78,6 +81,25 @@ test('forwards verified bearer token and text only; returns uncached WAV', async
   assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
   assert.equal(response.headers.get('Content-Type'), 'audio/wav');
   assert.deepEqual(Buffer.from(await response.arrayBuffer()), wav());
+});
+
+test('forwards a picked voice only when the app offers it', async () => {
+  for (const [voice, sent] of [['p225', { text: 'Hi', voice: 'p225' }], ['p227', { text: 'Hi', voice: 'p227' }], ['p228', { text: 'Hi', voice: 'p228' }],
+    ['', { text: 'Hi' }], ['other', { text: 'Hi' }], [['p225'], { text: 'Hi' }], [{ id: 'p225' }, { text: 'Hi' }], [undefined, { text: 'Hi' }]]) {
+    const response = await handleVoice(request({ text: 'Hi', voice }), options({
+      fetcher: async (_url, init) => { assert.deepEqual(JSON.parse(init.body), sent); return new Response(wav(), { headers: { 'Content-Type': 'audio/wav' } }); },
+    }));
+    assert.equal(response.status, 200);
+  }
+});
+
+test('the voice list and the server offer the same voices, each with a credit and its clip', () => {
+  const list = JSON.parse(readFileSync(new URL('../public/voices/voices.json', import.meta.url), 'utf8'));
+  assert.deepEqual(list.voices.map((voice) => voice.id), [...XAVIER_VOICES]);
+  for (const voice of list.voices) {
+    assert.ok(list.credits[voice.credit].license);
+    assert.equal(createHash('sha256').update(readFileSync(new URL(`../public/voices/${voice.clip}`, import.meta.url))).digest('hex'), voice.sha256);
+  }
 });
 
 test('only the explicitly trusted remote HTTPS voice origin can receive tokens', async () => {

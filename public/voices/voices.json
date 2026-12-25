@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "default": "p227",
+  "sampleText": "Hello. This is how I sound in your app.",
+  "voices": [
+    {
+      "id": "p225",
+      "name": "p225",
+      "about": "Woman, Southern England accent",
+      "clip": "p225.wav",
+      "seconds": 9.72,
+      "sha256": "bd6780a1af5565e569a306cc4c80f3841ff5598323f4f24ce84944fdda516ad6",
+      "transcript": "If the red of the second bow falls upon the green of the first, the result is to give a bow with an abnormally wide yellow band, since red and green light when mixed form yellow.",
+      "credit": "vctk"
+    },
+    {
+      "id": "p227",
+      "name": "p227",
+      "about": "Man, Cumbrian accent",
+      "clip": "p227.wav",
+      "seconds": 8.3,
+      "sha256": "0795ef65150a9407dfae01b16964c5886361588aad57f95d08a50a40e24b8450",
+      "transcript": "If the red of the second bow falls upon the green of the first, the result is to give a bow with an abnormally wide yellow band.",
+      "credit": "vctk"
+    },
+    {
+      "id": "p228",
+      "name": "p228",
+      "about": "Woman, Southern England accent",
+      "clip": "p228.wav",
+      "seconds": 8.41,
+      "sha256": "85496ce22584af21c1cb203c4f1b53cc41b3739ce651530f702da112308d5421",
+      "transcript": "If the red of the second bow falls upon the green of the first, the result is to give a bow with an abnormally wide yellow band.",
+      "credit": "vctk"
+    }
+  ],
+  "credits": {
+    "vctk": {
+      "title": "CSTR VCTK Corpus (version 0.92)",
+      "text": "Voices p225, p227 and p228 are based on recordings from the CSTR VCTK Corpus. Thank you to the speakers who gave their voices.",
+      "by": "Junichi Yamagishi, Christophe Veaux and Kirsten MacDonald, Centre for Speech Technology Research, University of Edinburgh",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://datashare.ed.ac.uk/handle/10283/3443",
+      "changes": "Cleaned with ai-coustics and shared by Kyutai (kyutai/tts-voices), then trimmed and levelled for these apps. The apps' speech is made by AI. The speakers did not say it or endorse it."
+    }
+  }
+}
